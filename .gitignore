@@ -1,0 +1,15 @@
+# OS files
+.DS_Store
+._*
+*.swp
+*~
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+venv/
+
+# IDE
+.vscode/
+.idea/

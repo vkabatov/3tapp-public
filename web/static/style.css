@@ -1,0 +1,200 @@
+/* 3tapp - Modern UI */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #f0f2f5;
+    color: #333;
+    line-height: 1.6;
+}
+
+/* Header */
+header {
+    background: var(--app-color, #1a1a2e);
+    color: #fff;
+    padding: 28px 20px;
+    text-align: center;
+    margin-bottom: 28px;
+}
+
+header h1 { font-size: 1.8em; font-weight: 700; color: #fff; }
+
+.subtitle { color: rgba(255, 255, 255, 0.8); font-size: 0.95em; margin-top: 4px; }
+
+/* Layout */
+.container {
+    max-width: 940px;
+    margin: 0 auto;
+    padding: 0 20px 20px;
+}
+
+/* Cards */
+.card {
+    background: #fff;
+    border-radius: 8px;
+    border: 1px solid #e0e0e0;
+    padding: 24px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+}
+
+.card h2 {
+    font-size: 1.1em;
+    margin-bottom: 14px;
+    color: var(--app-color, #1a1a2e);
+    border-bottom: 2px solid #f0f0f0;
+    padding-bottom: 10px;
+}
+
+/* Error card */
+.error-card {
+    border-left: 4px solid #dc3545;
+}
+
+.error-text {
+    color: #dc3545;
+    font-weight: 600;
+}
+
+/* Tables - shared */
+table { width: 100%; border-collapse: collapse; }
+
+td, th { padding: 8px 12px; text-align: left; }
+
+td.label { font-weight: 600; width: 140px; color: #555; }
+
+/* Data tables */
+.topology-table th,
+.history-table th {
+    background: #f8f9fa;
+    border-bottom: 2px solid #dee2e6;
+    font-size: 0.8em;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #666;
+}
+
+.topology-table td,
+.history-table td {
+    border-bottom: 1px solid #f0f0f0;
+    font-size: 0.9em;
+}
+
+.topology-table tbody tr:nth-child(even),
+.history-table tbody tr:nth-child(even) {
+    background: #fafbfc;
+}
+
+.topology-table tbody tr:hover,
+.history-table tbody tr:hover {
+    background: #f0f4ff;
+}
+
+.table-wrap { overflow-x: auto; }
+
+/* Status indicators */
+.status-ok { color: #28a745; font-weight: 600; }
+.status-err { color: #dc3545; font-weight: 600; }
+
+/* Topology flow */
+.flow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 18px;
+    padding: 16px;
+    background: #f8f9fa;
+    border-radius: 6px;
+}
+
+.flow-box {
+    background: var(--app-color, #1a1a2e);
+    color: #fff;
+    padding: 12px 22px;
+    border-radius: 6px;
+    text-align: center;
+    font-size: 0.85em;
+    line-height: 1.4;
+}
+
+.flow-arrow { font-size: 1.5em; color: #888; }
+
+/* Submit form */
+.submit-form {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.submit-form input[type="text"] {
+    flex: 1;
+    padding: 10px 14px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 0.95em;
+    transition: border-color 0.2s;
+}
+
+.submit-form input[type="text"]:focus {
+    outline: none;
+    border-color: var(--app-color, #1a1a2e);
+    box-shadow: 0 0 0 2px rgba(26, 26, 46, 0.1);
+}
+
+.submit-form button {
+    padding: 10px 24px;
+    background: var(--app-color, #1a1a2e);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.95em;
+    font-weight: 600;
+    transition: opacity 0.2s;
+}
+
+.submit-form button:hover { opacity: 0.85; }
+
+/* Status legend */
+.status-legend {
+    margin-top: 14px;
+    font-size: 0.78em;
+    color: #888;
+    line-height: 1.8;
+}
+
+/* Misc */
+.count { font-weight: normal; color: #888; font-size: 0.85em; }
+
+.empty {
+    color: #888;
+    font-style: italic;
+    padding: 16px 0;
+    text-align: center;
+}
+
+footer {
+    text-align: center;
+    color: #999;
+    font-size: 0.8em;
+    margin-top: 28px;
+    padding-top: 18px;
+    border-top: 1px solid #e0e0e0;
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+    header { padding: 20px 16px; }
+    header h1 { font-size: 1.4em; }
+    .container { padding: 0 12px 12px; }
+    .card { padding: 16px; }
+    .submit-form { flex-direction: column; }
+    .submit-form button { width: 100%; }
+    td, th { padding: 6px 8px; font-size: 0.85em; }
+    td.label { width: auto; }
+    .flow { flex-direction: column; }
+    .flow-arrow { transform: rotate(90deg); }
+}

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ stack_name }}</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body style="--app-color: {{ app_color }}">
+    <header>
+        <div class="header-inner">
+            <h1>{{ stack_name }}</h1>
+            <p class="subtitle">3-Tier Application &mdash; {{ mode_label }} (Mode {{ deploy_mode }})</p>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Server Info -->
+        <section class="card">
+            <h2>Web Server</h2>
+            <table>
+                <tr><td class="label">Hostname:</td><td>{{ hostname }}</td></tr>
+                <tr><td class="label">IP Address:</td><td>{{ ip_address }}</td></tr>
+                <tr><td class="label">Stack Name:</td><td>{{ stack_name }}</td></tr>
+                <tr><td class="label">Mode:</td><td>{{ mode_label }} ({{ deploy_mode }}-tier)</td></tr>
+            </table>
+        </section>
+
+        <!-- Topology -->
+        <section class="card">
+            <h2>Topology</h2>
+            <table class="topology-table">
+                <thead>
+                    <tr>
+                        <th>Tier</th>
+                        <th>Host</th>
+                        <th>Port</th>
+                        <th>Hostname</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Web</td>
+                        <td>{{ web_host }}</td>
+                        <td>{{ web_https_port }}</td>
+                        <td>{{ hostname }}</td>
+                        <td><span class="status-ok">Connected</span></td>
+                    </tr>
+                    <tr>
+                        <td>App</td>
+                        <td>{{ app_host }}</td>
+                        <td>{{ app_port }}</td>
+                        <td>
+                            {% if deploy_mode < 3 %}
+                                {{ hostname }} (embedded)
+                            {% elif app_health.get('hostname') %}
+                                {{ app_health['hostname'] }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if deploy_mode < 3 %}
+                                <span class="status-ok">Embedded</span>
+                            {% elif app_health.get('status') == 'ok' %}
+                                <span class="status-ok">Connected</span>
+                            {% else %}
+                                <span class="status-err">Unreachable</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>DB</td>
+                        <td>{{ db_host }}</td>
+                        <td>{{ db_port }}</td>
+                        <td>
+                            {% if topology.get('db', {}).get('hostname') and topology['db']['hostname'] != 'unknown' %}
+                                {{ topology['db']['hostname'] }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if db_status.get('db_status') == 'connected' %}
+                                <span class="status-ok">Connected</span>
+                            {% else %}
+                                <span class="status-err">Unreachable</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- Visual flow -->
+            <div class="flow">
+                {% if deploy_mode == 3 %}
+                    <span class="flow-box">Web<br>{{ web_host }}:{{ web_https_port }}</span>
+                    <span class="flow-arrow">&rarr;</span>
+                    <span class="flow-box">App<br>{{ app_host }}:{{ app_port }}</span>
+                    <span class="flow-arrow">&rarr;</span>
+                    <span class="flow-box">DB<br>{{ db_host }}:{{ db_port }}</span>
+                {% elif deploy_mode == 2 %}
+                    <span class="flow-box">Web + App<br>{{ web_host }}:{{ web_https_port }}</span>
+                    <span class="flow-arrow">&rarr;</span>
+                    <span class="flow-box">DB<br>{{ db_host }}:{{ db_port }}</span>
+                {% else %}
+                    <span class="flow-box">Web + App + DB<br>{{ web_host }}</span>
+                {% endif %}
+            </div>
+            <p class="status-legend">
+                <span class="status-ok">Connected</span> = reachable as a separate service |
+                <span class="status-ok">Embedded</span> = tier logic runs inside the web process (no standalone service) |
+                <span class="status-err">Unreachable</span> = service not responding
+            </p>
+        </section>
+
+        <!-- Error Message -->
+        {% if error_message %}
+        <section class="card error-card">
+            <p class="error-text">Error: {{ error_message }}</p>
+        </section>
+        {% endif %}
+
+        <!-- Submit Form -->
+        <section class="card">
+            <h2>Submit Request</h2>
+            <p>Enter a message to write through
+                {% if deploy_mode == 3 %}all three tiers{% elif deploy_mode == 2 %}both tiers{% else %}the stack{% endif %}
+                to the database.</p>
+            <form action="/submit" method="POST" class="submit-form">
+                <input type="text" name="message" placeholder="Enter a message..." required maxlength="500" autocomplete="off">
+                <button type="submit">Send</button>
+            </form>
+        </section>
+
+        <!-- Request History -->
+        <section class="card">
+            <h2>Request History <span class="count">({{ record_count }})</span></h2>
+            {% if records %}
+                <div class="table-wrap">
+                    <table class="history-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Timestamp</th>
+                                <th>Source Host</th>
+                                <th>Source IP</th>
+                                <th>Message</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for record in records %}
+                            <tr>
+                                <td>{{ record.id }}</td>
+                                <td>{{ record.timestamp }}</td>
+                                <td>{{ record.source_host }}</td>
+                                <td>{{ record.source_ip }}</td>
+                                <td>{{ record.message }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="empty">No records yet. Use the form above to submit a request.</p>
+            {% endif %}
+        </section>
+
+        <!-- Footer -->
+        <footer>
+            <p>3tapp &mdash; {{ stack_name }} | {{ mode_label }} | {{ hostname }} ({{ ip_address }})</p>
+        </footer>
+    </div>
+</body>
+</html>

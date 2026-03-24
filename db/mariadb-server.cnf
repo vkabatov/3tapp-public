@@ -1,0 +1,25 @@
+# 3tapp MariaDB Server Configuration
+#
+# Drop-in configuration for MariaDB. Deployed to:
+#   RHEL:   /etc/my.cnf.d/3tapp-server.cnf
+#   Ubuntu: /etc/mysql/mariadb.conf.d/99-3tapp-server.cnf
+#
+# These settings override defaults to enable network access and
+# set character encoding for the 3tapp application.
+
+[mysqld]
+# Listen on all interfaces so remote tiers can connect.
+# Access is restricted by MariaDB user grants (host-specific)
+# and firewall rules (only DB_PORT is opened).
+bind-address = 0.0.0.0
+
+# Default port (matches DB_PORT in config.env).
+port = 3306
+
+# Character set for proper unicode support.
+character-set-server = utf8mb4
+collation-server = utf8mb4_unicode_ci
+
+# Reasonable defaults for a lightweight test application.
+max_connections = 50
+innodb_buffer_pool_size = 128M

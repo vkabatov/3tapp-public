@@ -1,0 +1,31 @@
+[Unit]
+Description=3tapp App Tier (Gunicorn + Flask)
+Documentation=file:///opt/3tapp/app/README.md
+After=network.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=threetier
+Group=threetier
+WorkingDirectory=/opt/3tapp/app
+ExecStart=/opt/3tapp/app/venv/bin/gunicorn \
+    --config /opt/3tapp/app/gunicorn.conf.py \
+    app:app
+ExecReload=/bin/kill -s HUP $MAINPID
+Restart=on-failure
+RestartSec=5
+KillMode=mixed
+TimeoutStopSec=10
+
+# Security hardening
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/opt/3tapp/app
+
+# Environment
+EnvironmentFile=/opt/3tapp/deploy/config.env
+
+[Install]
+WantedBy=multi-user.target
